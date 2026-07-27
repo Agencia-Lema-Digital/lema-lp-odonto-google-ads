@@ -7,7 +7,7 @@ const SCROLL_THRESHOLD = 800;
 
 export default function StickyMobileCTA() {
   const copyVariant = useCopyVariant();
-  const ctaLabel = ctaLabelFor(copyVariant);
+  const ctaLabel = ctaLabelFor(copyVariant, "sticky");
   const [visible, setVisible] = useState(false);
   const [nearForm, setNearForm] = useState(false);
   // Algum botão CTA "real" da página está visível no viewport?

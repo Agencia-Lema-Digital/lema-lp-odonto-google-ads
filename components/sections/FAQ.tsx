@@ -73,7 +73,7 @@ const FAQS_TRAFEGO = [
 export default function FAQ() {
   const copyVariant = useCopyVariant();
   const trafego = copyVariant === "trafego";
-  const ctaLabel = ctaLabelFor(copyVariant);
+  const ctaLabel = ctaLabelFor(copyVariant, "faq");
   const faqs = trafego ? FAQS_TRAFEGO : COPY.faqs;
   return (
     <section

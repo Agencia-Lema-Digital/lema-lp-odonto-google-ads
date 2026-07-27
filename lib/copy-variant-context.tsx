@@ -16,7 +16,29 @@ export function useCopyVariant(): CopyVariant {
   return useContext(CopyVariantContext);
 }
 
-// Label do CTA conforme o ângulo (usado em vários botões da página)
-export function ctaLabelFor(copyVariant: CopyVariant): string {
-  return copyVariant === "diagnostico" ? "Quero meu diagnóstico gratuito" : "Falar com um especialista";
+// Posição do CTA na página — permite variar o texto conforme o leitor desce
+// (progressão de intenção). Mesma oferta em todos: falar com o sócio (30 min).
+export type CtaSlot = "hero" | "audience" | "cases" | "founders" | "faq" | "sticky";
+
+// Label do CTA conforme ângulo + posição.
+//  - "diagnostico" (raiz "/"): mantém a oferta de diagnóstico em todos os pontos.
+//  - "assessoria"/"trafego" (Google Ads): progressão topo→rodapé (convite aberto →
+//    acompanha o argumento → mais direto). Todos abrem a MESMA conversa (#lead-form).
+export function ctaLabelFor(copyVariant: CopyVariant, slot: CtaSlot = "hero"): string {
+  if (copyVariant === "diagnostico") return "Quero meu diagnóstico gratuito";
+  switch (slot) {
+    case "audience":
+      return "Quero falar sobre o meu caso";
+    case "cases":
+      return "Falar com quem fez isso";
+    case "founders":
+      return "Quero aplicar no meu negócio";
+    case "faq":
+      return "Agendar conversa com o sócio";
+    case "sticky":
+      return "Falar com especialista";
+    case "hero":
+    default:
+      return "Falar com um especialista";
+  }
 }

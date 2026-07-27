@@ -104,6 +104,7 @@ export const PAGES_CONFIG: Record<string, PageConfig> = {
       h1AccentGradient: "linear-gradient(135deg, #8B6EF8 0%, #6A48F4 45%, #4C2FC4 100%)",
       subheadline:
         "No Google Ads e no Meta Ads, a Lema conecta seus anúncios ao processo comercial pra cada real investido virar venda previsível — sem depender de indicação ou sorte.",
+      hideHeroMicrocopy: true,
       firstH2: "O que separa quem investe em anúncio de quem cresce de verdade",
       agitationBody:
         "A diferença não está em gastar mais com anúncio — está em ter um sistema. Tráfego que traz o cliente certo, um processo comercial que transforma conversa em venda, e dados que mostram exatamente onde crescer. É assim que o faturamento sobe com previsibilidade, mês após mês: sem depender de indicação, sem depender de sorte.",
