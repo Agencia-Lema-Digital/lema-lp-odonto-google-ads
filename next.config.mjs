@@ -1,5 +1,11 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Tree-shaking dirigido dos pacotes de barril: só os ícones/funções usados
+  // entram no bundle (reduz o "JS não usado" do nosso código). Sem risco de
+  // compatibilidade — não muititarget de browser, só poda imports.
+  experimental: {
+    optimizePackageImports: ["lucide-react", "framer-motion"],
+  },
   images: {
     // AVIF ~20-30% menor que WebP para as mesmas imagens
     formats: ["image/avif", "image/webp"],
