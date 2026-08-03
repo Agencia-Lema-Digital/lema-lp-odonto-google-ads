@@ -68,6 +68,11 @@ const FAQS_TRAFEGO = [
     answer:
       "Os primeiros dados aparecem nas primeiras semanas, mas resultado consistente é construção. A gente trabalha com otimização contínua, não com promessa de resultado imediato.",
   },
+  {
+    question: "Vocês são uma agência de tráfego pago?",
+    answer:
+      "Somos mais que isso. Cuidamos do tráfego pago (Google Ads e Meta Ads), sim — mas tráfego sozinho gera clique, não venda. O que fecha o ciclo é o processo comercial por trás: CRM, atendimento e follow-up. É essa combinação, o Método TRINO, que transforma tráfego em cliente.",
+  },
 ];
 
 export default function FAQ() {

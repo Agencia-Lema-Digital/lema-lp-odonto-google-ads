@@ -110,9 +110,9 @@ export const PAGES_CONFIG: Record<string, PageConfig> = {
         "A diferença não está em gastar mais com anúncio — está em ter um sistema. Tráfego que traz o cliente certo, um processo comercial que transforma conversa em venda, e dados que mostram exatamente onde crescer. É assim que o faturamento sobe com previsibilidade, mês após mês: sem depender de indicação, sem depender de sorte.",
     },
     meta: {
-      title: "Gestão de Tráfego Pago | Google Ads e Meta Ads — Lema Digital",
+      title: "Agência de Tráfego Pago no Google e Meta Ads — Lema Digital",
       description:
-        "Gestão de tráfego pago no Google Ads e Meta Ads para empresas que faturam +R$35k/mês. Anúncios conectados ao processo comercial pra gerar venda, não só clique.",
+        "Agência de tráfego pago no Google Ads e Meta Ads para quem fatura +R$35k/mês. Anúncios conectados ao processo comercial pra gerar venda, não só clique.",
       canonical: `${BASE_URL}/gestao-de-trafego-pago`,
     },
   },
