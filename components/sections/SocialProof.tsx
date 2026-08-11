@@ -814,7 +814,7 @@ export default function SocialProof() {
               <p className="font-headline font-bold italic text-white text-xl lg:text-2xl text-center sm:text-left">
                 O próximo case pode ser o seu.
               </p>
-              <CTAButton size="lg" label={ctaLabelFor(copyVariant, "cases")} className="flex-shrink-0" />
+              <CTAButton size="lg" label={ctaLabelFor(copyVariant)} position="cases" className="flex-shrink-0" />
             </div>
           </FadeInSection>
         </div>

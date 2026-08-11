@@ -127,7 +127,7 @@ export default function AudienceFilter() {
                 {closing.replace(/ ([^ ]+)$/, " $1")}
               </p>
             </div>
-            <CTAButton size="lg" label={ctaLabelFor(copyVariant, "audience")} className="flex-shrink-0" />
+            <CTAButton size="lg" label={ctaLabelFor(copyVariant)} position="audience" className="flex-shrink-0" />
           </div>
         </FadeInSection>
       </div>

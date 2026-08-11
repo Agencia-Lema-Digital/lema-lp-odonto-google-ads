@@ -263,7 +263,7 @@ export default function Hero({ content }: HeroProps) {
               </p>
 
               <div style={fadeUp(0.3)}>
-                <CTAButton size="lg" label={content.ctaLabel} />
+                <CTAButton size="lg" label={content.ctaLabel} position="hero" />
                 {!content.hideHeroMicrocopy && (
                   <p className="mt-3 text-gray-400 text-xs font-body">
                     {isGeneral

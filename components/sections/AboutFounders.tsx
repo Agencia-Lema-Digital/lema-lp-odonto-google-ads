@@ -142,7 +142,7 @@ export default function AboutFounders() {
                 </ul>
 
                 {/* CTA — leva ao formulário */}
-                <CTAButton size="lg" label={ctaLabelFor(copyVariant, "founders")} />
+                <CTAButton size="lg" label={ctaLabelFor(copyVariant)} position="founders" />
               </div>
             </div>
           </FadeInSection>

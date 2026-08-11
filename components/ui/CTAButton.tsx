@@ -4,16 +4,21 @@ interface CTAButtonProps {
   label?: string;
   size?: "default" | "lg";
   className?: string;
+  /** Posição na página (hero, audience, cases, founders, faq). Vai no evento
+   *  cta_click como cta_position — com o CTA padronizado, é o que permite saber
+   *  qual ponto da página gera os cliques. */
+  position?: string;
 }
 
 export default function CTAButton({
   label = "Quero meu diagnóstico gratuito",
   size = "default",
   className = "",
+  position = "unknown",
 }: CTAButtonProps) {
   const handleClick = () => {
     window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push({ event: "cta_click", cta_label: label });
+    window.dataLayer.push({ event: "cta_click", cta_label: label, cta_position: position });
     const target = document.getElementById("lead-form");
     if (target) {
       target.scrollIntoView({ behavior: "smooth", block: "start" });

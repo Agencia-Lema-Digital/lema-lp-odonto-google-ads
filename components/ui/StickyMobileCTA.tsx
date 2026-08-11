@@ -7,7 +7,7 @@ const SCROLL_THRESHOLD = 800;
 
 export default function StickyMobileCTA() {
   const copyVariant = useCopyVariant();
-  const ctaLabel = ctaLabelFor(copyVariant, "sticky");
+  const ctaLabel = ctaLabelFor(copyVariant);
   const [visible, setVisible] = useState(false);
   const [nearForm, setNearForm] = useState(false);
   // Algum botão CTA "real" da página está visível no viewport?
@@ -73,7 +73,8 @@ export default function StickyMobileCTA() {
 
   const handleClick = () => {
     window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push({ event: "cta_click", cta_label: "sticky_mobile_cta" });
+    // Mesmo formato dos demais CTAs: label padronizado + posição para análise
+    window.dataLayer.push({ event: "cta_click", cta_label: ctaLabel, cta_position: "sticky" });
     const form = document.getElementById("lead-form");
     if (form) form.scrollIntoView({ behavior: "smooth", block: "start" });
   };

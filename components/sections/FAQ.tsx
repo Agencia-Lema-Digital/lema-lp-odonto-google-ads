@@ -78,7 +78,7 @@ const FAQS_TRAFEGO = [
 export default function FAQ() {
   const copyVariant = useCopyVariant();
   const trafego = copyVariant === "trafego";
-  const ctaLabel = ctaLabelFor(copyVariant, "faq");
+  const ctaLabel = ctaLabelFor(copyVariant);
   const faqs = trafego ? FAQS_TRAFEGO : COPY.faqs;
   return (
     <section
@@ -146,7 +146,7 @@ export default function FAQ() {
               Ainda tem dúvidas? Tire todas em 30 minutos com a gente.
             </p>
           )}
-          <CTAButton label={ctaLabel} size="lg" />
+          <CTAButton label={ctaLabel} size="lg" position="faq" />
         </FadeInSection>
       </div>
     </section>

@@ -16,29 +16,16 @@ export function useCopyVariant(): CopyVariant {
   return useContext(CopyVariantContext);
 }
 
-// Posição do CTA na página — permite variar o texto conforme o leitor desce
-// (progressão de intenção). Mesma oferta em todos: falar com o sócio (30 min).
+// Posição do CTA na página. O texto é único (ver ctaLabelFor); este identificador
+// vai no evento cta_click como `cta_position`, permitindo medir qual ponto converte.
 export type CtaSlot = "hero" | "audience" | "cases" | "founders" | "faq" | "sticky";
 
-// Label do CTA conforme ângulo + posição.
-//  - "diagnostico" (raiz "/"): mantém a oferta de diagnóstico em todos os pontos.
-//  - "assessoria"/"trafego" (Google Ads): progressão topo→rodapé (convite aberto →
-//    acompanha o argumento → mais direto). Todos abrem a MESMA conversa (#lead-form).
-export function ctaLabelFor(copyVariant: CopyVariant, slot: CtaSlot = "hero"): string {
+// Label do CTA. CTA primário ÚNICO: o mesmo texto em todos os pontos da página —
+// a repetição reforça a memória da oferta e reduz carga cognitiva (recomendação da
+// auditoria de campanha). O `slot` deixou de variar o texto, mas segue identificando
+// a posição no evento `cta_click` (parâmetro cta_position), preservando a análise
+// de qual ponto da página converte melhor.
+export function ctaLabelFor(copyVariant: CopyVariant): string {
   if (copyVariant === "diagnostico") return "Quero meu diagnóstico gratuito";
-  switch (slot) {
-    case "audience":
-      return "Quero falar sobre o meu caso";
-    case "cases":
-      return "Falar com quem fez isso";
-    case "founders":
-      return "Quero aplicar no meu negócio";
-    case "faq":
-      return "Agendar conversa com o sócio";
-    case "sticky":
-      return "Falar com especialista";
-    case "hero":
-    default:
-      return "Falar com um especialista";
-  }
+  return "Falar com um especialista";
 }

@@ -74,15 +74,20 @@ export default function LandingPageBody({ copyVariant = "assessoria" }: LandingP
     <CopyVariantContext.Provider value={copyVariant}>
       <StickyMobileCTA />
       <WhatsAppWidget />
-      {/* Ordem: dor → qualifica → prova → transição → método → autoridade → form → FAQ */}
+      {/* Ordem: dor → qualifica → prova → FORM → transição → método → autoridade → FAQ
+          O formulário fica logo após a prova social (pico de convicção: a pessoa
+          acabou de ver números, cases e depoimentos). Antes ele vinha só depois da
+          autoridade, a ~85% da página (~10 telas de scroll no mobile) e quase
+          ninguém chegava lá. Quem não converte segue lendo método/autoridade/FAQ,
+          cujos CTAs rolam de volta ao formulário. */}
       <PainStrip />
       <AudienceFilter />
       {/* SocialProof inclui os cases (seção unificada) */}
       <SocialProof />
+      <LeadForm />
       <TransitionStrip />
       <HowItWorks />
       <AboutFounders />
-      <LeadForm />
       <FAQ />
       <Footer tagline="Assessoria de Marketing e Vendas para empresas que faturam +R$35k/mês." />
     </CopyVariantContext.Provider>
