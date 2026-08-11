@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronRight, ChevronLeft, ChevronDown, Check } from "lucide-react";
+import CountryFlag from "@/components/ui/CountryFlag";
 import {
   COUNTRIES,
   DEFAULT_COUNTRY,
@@ -10,12 +11,16 @@ import {
   type Utms,
   applyPhoneMask,
   maxDigitsOf,
+  normalizePhoneDigits,
+  validatePhone,
   collectUtms,
   utmQueryString,
   genId,
   buildLeadPayload,
   sendLeadToWebhook,
   dl,
+  LEAD_FORM_QUESTIONS,
+  type LeadQuestion,
 } from "@/lib/lead-form";
 
 // ── Configuração ──────────────────────────────────────────────────────────────
@@ -24,22 +29,10 @@ const FORM_NAME = "Captura de leads - LP Generalista";
 const FORM_ID = "native-generalista";
 const THANK_YOU_BASE = "https://diagnostico.lemaagdigital.com.br/obrigado/";
 
-type QuestionType = "name" | "phone" | "text" | "textarea";
-
-interface Question {
-  id: string;        // id interno e chave de dados
-  title: string;     // texto exibido e usado como chave no payload (igual ao Respondi)
-  type: QuestionType;
-  required: boolean;
-  placeholder?: string;
-}
-
-const QUESTIONS: Question[] = [
-  { id: "nome",    title: "Qual seu nome?",    type: "name",     required: true,  placeholder: "Seu nome" },
-  { id: "telefone", title: "WhatsApp/Telefone", type: "phone",    required: true,  placeholder: "(85) 99999-9999" },
-  { id: "empresa", title: "Nome da empresa",   type: "text",     required: true,  placeholder: "Nome da sua empresa" },
-  { id: "sobre",   title: "Opcional: Se quiser, nos conte mais sobre seu negócio!", type: "textarea", required: false, placeholder: "Conte um pouco sobre seu negócio…" },
-];
+// Perguntas vêm do lib (fonte única compartilhada com o LeadFormStatic, que as
+// renderiza no HTML do servidor) — assim as duas versões não podem divergir.
+type Question = LeadQuestion;
+const QUESTIONS = LEAD_FORM_QUESTIONS;
 
 interface Answers {
   nome: string;
@@ -153,10 +146,11 @@ export default function NativeLeadForm() {
       }
     }
     if (current.type === "phone") {
-      // valida pela quantidade de dígitos do número (sem o código do país)
-      const digits = currentValue.replace(/\D/g, "");
-      if (digits.length < phoneCountry.minDigits) {
-        setError("Digite um telefone válido com DDD.");
+      // Regra compartilhada com o WhatsAppWidget: comprimento + celular BR (9 na
+      // 3ª posição), que também barra número truncado por DDI repetido no campo.
+      const phoneError = validatePhone(currentValue, phoneCountry);
+      if (phoneError) {
+        setError(phoneError);
         return false;
       }
     }
@@ -165,11 +159,9 @@ export default function NativeLeadForm() {
 
   function handleChange(val: string) {
     setError("");
-    // Para telefone, guarda só os dígitos (até o máximo da máscara do país)
+    // Telefone: guarda só os dígitos, removendo o DDI se o usuário repetiu no campo
     if (current.type === "phone") {
-      const maxDigits = maxDigitsOf(phoneCountry.mask);
-      const digits = val.replace(/\D/g, "").slice(0, maxDigits);
-      setAnswers((prev) => ({ ...prev, telefone: digits }));
+      setAnswers((prev) => ({ ...prev, telefone: normalizePhoneDigits(val, phoneCountry) }));
       return;
     }
     setAnswers((prev) => ({ ...prev, [current.id]: val }));
@@ -363,7 +355,7 @@ export default function NativeLeadForm() {
                       aria-label="Selecionar país"
                       aria-expanded={countryOpen}
                     >
-                      <span className="text-lg leading-none">{phoneCountry.flag}</span>
+                      <CountryFlag iso={phoneCountry.iso} className="w-5 h-[15px]" />
                       <span className="text-gray-500">+{phoneCountry.code}</span>
                       <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
                     </button>
@@ -382,7 +374,7 @@ export default function NativeLeadForm() {
                               role="option"
                               aria-selected={c.code === phoneCountry.code && c.iso === phoneCountry.iso}
                             >
-                              <span className="text-lg leading-none">{c.flag}</span>
+                              <CountryFlag iso={c.iso} className="w-5 h-[15px]" />
                               <span className="flex-1">{c.name}</span>
                               <span className="text-gray-400">+{c.code}</span>
                             </button>

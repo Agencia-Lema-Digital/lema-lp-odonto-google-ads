@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import dynamic from "next/dynamic";
 import { CopyVariantContext, type CopyVariant } from "@/lib/copy-variant-context";
 import StickyMobileCTA from "@/components/ui/StickyMobileCTA";
+import LeadFormStatic from "@/components/sections/LeadFormStatic";
 
 // Widget de WhatsApp (FAB + mini-form) — client-only, carrega após a hidratação
 const WhatsAppWidget = dynamic(() => import("@/components/ui/WhatsAppWidget"), { ssr: false });
@@ -56,7 +57,10 @@ const SocialProof    = dynamic(() => import("@/components/sections/SocialProof")
 const HowItWorks     = dynamic(() => import("@/components/sections/HowItWorks"),     { ssr: false, loading: () => <SectionPlaceholder height="400px" /> });
 const AboutFounders  = dynamic(() => import("@/components/sections/AboutFounders"),  { ssr: false, loading: () => <SectionPlaceholder height="400px" /> });
 const FAQ            = dynamic(() => import("@/components/sections/FAQ"),            { ssr: false, loading: () => <SectionPlaceholder height="300px" /> });
-const LeadForm       = dynamic(() => import("@/components/sections/LeadForm"),       { ssr: false, loading: () => <SectionPlaceholder height="500px" /> });
+// LeadForm: o `loading` é a versão estática da seção — assim o HTML servido já
+// contém <form> e todas as perguntas (crawlers/auditorias liam a página como
+// "formulário externo" porque o dynamic ssr:false não deixava nada no HTML).
+const LeadForm       = dynamic(() => import("@/components/sections/LeadForm"),       { ssr: false, loading: () => <LeadFormStatic /> });
 const Footer         = dynamic(() => import("@/components/sections/Footer"),         { ssr: false, loading: () => <SectionPlaceholder height="120px" /> });
 
 interface LandingPageBodyProps {

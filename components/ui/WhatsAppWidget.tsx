@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ChevronDown } from "lucide-react";
+import CountryFlag from "@/components/ui/CountryFlag";
 import {
   COUNTRIES,
   DEFAULT_COUNTRY,
@@ -10,6 +11,8 @@ import {
   type Utms,
   applyPhoneMask,
   maxDigitsOf,
+  normalizePhoneDigits,
+  validatePhone,
   collectUtms,
   genId,
   buildLeadPayload,
@@ -137,16 +140,17 @@ export default function WhatsAppWidget() {
 
   function handlePhoneChange(val: string) {
     setError((e) => ({ ...e, telefone: undefined }));
-    const max = maxDigitsOf(phoneCountry.mask);
-    setTelefone(val.replace(/\D/g, "").slice(0, max));
+    // Remove o DDI se o usuário repetiu no campo (ele já está no seletor ao lado)
+    setTelefone(normalizePhoneDigits(val, phoneCountry));
   }
 
   function validate(): boolean {
     const next: { nome?: string; telefone?: string } = {};
     const nameParts = nome.trim().split(/\s+/).filter((w) => w.length >= 2);
     if (nameParts.length < 2) next.nome = "Digite seu nome e sobrenome.";
-    if (telefone.replace(/\D/g, "").length < phoneCountry.minDigits)
-      next.telefone = "Digite um telefone válido com DDD.";
+    // Mesma regra do formulário nativo (comprimento + celular BR com 9)
+    const phoneError = validatePhone(telefone, phoneCountry);
+    if (phoneError) next.telefone = phoneError;
     setError(next);
     return Object.keys(next).length === 0;
   }
@@ -298,7 +302,7 @@ export default function WhatsAppWidget() {
                       aria-label="Selecionar país"
                       aria-expanded={countryOpen}
                     >
-                      <span className="text-lg leading-none">{phoneCountry.flag}</span>
+                      <CountryFlag iso={phoneCountry.iso} className="w-5 h-[15px]" />
                       <span className="text-gray-500">+{phoneCountry.code}</span>
                       <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
                     </button>
@@ -320,7 +324,7 @@ export default function WhatsAppWidget() {
                               role="option"
                               aria-selected={c.code === phoneCountry.code && c.iso === phoneCountry.iso}
                             >
-                              <span className="text-lg leading-none">{c.flag}</span>
+                              <CountryFlag iso={c.iso} className="w-5 h-[15px]" />
                               <span className="flex-1">{c.name}</span>
                               <span className="text-gray-400">+{c.code}</span>
                             </button>
