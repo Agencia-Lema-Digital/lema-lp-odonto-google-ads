@@ -5,6 +5,10 @@ import dynamic from "next/dynamic";
 import { CopyVariantContext, type CopyVariant } from "@/lib/copy-variant-context";
 import StickyMobileCTA from "@/components/ui/StickyMobileCTA";
 import LeadFormStatic from "@/components/sections/LeadFormStatic";
+// Faixa "Vêm de um método." + Método TRINO: import estático para vir no HTML do
+// servidor. Antes era dynamic(ssr:false) com placeholder de altura fixa, e a
+// troca do placeholder pelo conteúdo deslocava a seção durante o carregamento.
+import TransitionStrip from "@/components/sections/TransitionStrip";
 
 // Widget de WhatsApp (FAB + mini-form) — client-only, carrega após a hidratação
 const WhatsAppWidget = dynamic(() => import("@/components/ui/WhatsAppWidget"), { ssr: false });
@@ -52,7 +56,6 @@ function SectionPlaceholder({ height }: { height: string }) {
 
 const AudienceFilter = dynamic(() => import("@/components/sections/AudienceFilter"), { ssr: false, loading: () => <SectionPlaceholder height="300px" /> });
 const PainStrip      = dynamic(() => import("@/components/sections/PainStrip"),      { ssr: false, loading: () => <SectionPlaceholder height="200px" /> });
-const TransitionStrip = dynamic(() => import("@/components/sections/TransitionStrip"), { ssr: false, loading: () => <SectionPlaceholder height="160px" /> });
 // SocialProof renderiza no servidor: o HTML servido já traz os números finais
 // ("Números que provam o que entregamos"), os cases e os depoimentos — para quem
 // chega sem JS, robôs de busca e prévias de link.
