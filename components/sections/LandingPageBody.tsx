@@ -53,7 +53,10 @@ function SectionPlaceholder({ height }: { height: string }) {
 const AudienceFilter = dynamic(() => import("@/components/sections/AudienceFilter"), { ssr: false, loading: () => <SectionPlaceholder height="300px" /> });
 const PainStrip      = dynamic(() => import("@/components/sections/PainStrip"),      { ssr: false, loading: () => <SectionPlaceholder height="200px" /> });
 const TransitionStrip = dynamic(() => import("@/components/sections/TransitionStrip"), { ssr: false, loading: () => <SectionPlaceholder height="160px" /> });
-const SocialProof    = dynamic(() => import("@/components/sections/SocialProof"),    { ssr: false, loading: () => <SectionPlaceholder height="400px" /> });
+// SocialProof renderiza no servidor: o HTML servido já traz os números finais
+// ("Números que provam o que entregamos"), os cases e os depoimentos — para quem
+// chega sem JS, robôs de busca e prévias de link.
+const SocialProof    = dynamic(() => import("@/components/sections/SocialProof"));
 const HowItWorks     = dynamic(() => import("@/components/sections/HowItWorks"),     { ssr: false, loading: () => <SectionPlaceholder height="400px" /> });
 const AboutFounders  = dynamic(() => import("@/components/sections/AboutFounders"),  { ssr: false, loading: () => <SectionPlaceholder height="400px" /> });
 const FAQ            = dynamic(() => import("@/components/sections/FAQ"),            { ssr: false, loading: () => <SectionPlaceholder height="300px" /> });

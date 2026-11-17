@@ -18,6 +18,10 @@ import {
   buildLeadPayload,
   sendLeadToWebhook,
   dl,
+  getMetaCookies,
+  buildUserData,
+  trackLeadSubmit,
+  OPEN_WHATSAPP_EVENT,
   type PayloadQuestion,
 } from "@/lib/lead-form";
 
@@ -160,6 +164,21 @@ export default function WhatsAppWidget() {
     dl("whatsapp_widget_open", { form_id: FORM_ID });
   }
 
+  // Abertura externa (ex.: "WhatsApp" do rodapé): mesmo fluxo de captura do FAB.
+  // O atributo no <html> avisa que o widget está montado; sem ele, quem chama
+  // cai no fallback (rolar até o formulário).
+  const openWidgetRef = useRef(openWidget);
+  openWidgetRef.current = openWidget;
+  useEffect(() => {
+    const onOpen = () => openWidgetRef.current();
+    window.addEventListener(OPEN_WHATSAPP_EVENT, onOpen);
+    document.documentElement.dataset.waWidget = "ready";
+    return () => {
+      window.removeEventListener(OPEN_WHATSAPP_EVENT, onOpen);
+      delete document.documentElement.dataset.waWidget;
+    };
+  }, []);
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (status === "submitting") return;
@@ -167,29 +186,38 @@ export default function WhatsAppWidget() {
 
     setStatus("submitting");
 
+    // Um event_id por envio: o mesmo vai nos pushes e no corpo do /api/lead
+    const eventId = genId();
+    const nomeLimpo = nome.trim();
+
     const payload = buildLeadPayload({
       formName: FORM_NAME,
       formId: FORM_ID,
       questions: QUESTIONS,
-      answers: { nome: nome.trim(), telefone },
+      answers: { nome: nomeLimpo, telefone },
       utms: utmsRef.current,
       respondentId: respondentIdRef.current,
       phoneCountryCode: phoneCountry.code,
+      tracking: { event_id: eventId, ...getMetaCookies() },
     });
 
     // Dispara o webhook (mesma estrutura do form; form_id diferencia a origem)
     await sendLeadToWebhook(payload);
 
-    // Eventos de conversão (GA4 + Meta via GTM), marcados como origem WhatsApp
-    dl("whatsapp_lead", { form_id: FORM_ID, form_name: FORM_NAME });
-    dl("generate_lead", { form_id: FORM_ID });
-
     setStatus("done");
 
-    // Só então redireciona ao WhatsApp. Pequena folga p/ o GTM processar as tags.
-    setTimeout(() => {
-      window.location.href = WHATSAPP_URL;
-    }, 500);
+    // Conversão: whatsapp_lead + generate_lead (mesmo event_id) e limpeza do
+    // user_data. Abre o WhatsApp no eventCallback do GTM ou no eventTimeout,
+    // o que vier primeiro — uma vez só.
+    trackLeadSubmit({
+      flowEvent: "whatsapp_lead",
+      formId: FORM_ID,
+      formName: FORM_NAME,
+      eventId,
+      userData: buildUserData(nomeLimpo, phoneCountry.code, telefone),
+      leadSource: "whatsapp_widget",
+      onDone: () => { window.location.href = WHATSAPP_URL; },
+    });
   }
 
   return (

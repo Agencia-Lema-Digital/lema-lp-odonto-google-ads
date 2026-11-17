@@ -1,7 +1,27 @@
+"use client";
+
 import Image from "next/image";
 import FadeInSection from "@/components/ui/FadeInSection";
+import { OPEN_WHATSAPP_EVENT, isWhatsAppWidgetReady } from "@/lib/lead-form";
+import { PRIVACY_POLICY_URL } from "@/lib/site-links";
 
-const COPY = {
+// TODO: preencher com a URL da página da Lema no LinkedIn. Enquanto estiver
+// vazia, o item "LinkedIn" não aparece no rodapé.
+const LINKEDIN_URL = "";
+
+type FooterItem =
+  | { label: string; href: string; action?: "whatsapp" } // link
+  | { label: string; href?: undefined; action?: undefined }; // texto simples
+
+const COPY: {
+  brand: string;
+  tagline: string;
+  razaoSocial: string;
+  cnpj: string;
+  columns: { title: string; links: FooterItem[] }[];
+  copyright: string;
+  legalLinks: { label: string; href: string }[];
+} = {
   brand: "Lema Digital",
   tagline: "Assessoria de Marketing e Vendas para clínicas odontológicas premium.",
   razaoSocial: "LEMA ASSESSORIA DE MARKETING E VENDAS LTDA",
@@ -15,13 +35,13 @@ const COPY = {
           href: "mailto:contato@lemaagdigital.com.br",
         },
         {
+          // Abre o widget de WhatsApp (mesmo fluxo de captura). Sem o widget
+          // (ou sem JS), o href leva ao formulário.
           label: "WhatsApp: (85) 2180-5862",
-          href: "#",
+          href: "#lead-form",
+          action: "whatsapp",
         },
-        {
-          label: "Fortaleza, CE — atendimento 100% remoto",
-          href: "#",
-        },
+        { label: "Fortaleza, CE — atendimento 100% remoto" },
       ],
     },
     {
@@ -31,19 +51,22 @@ const COPY = {
           label: "Instagram (@lemaagdigital)",
           href: "https://instagram.com/lemaagdigital",
         },
-        {
-          label: "LinkedIn",
-          href: "#",
-        },
+        ...(LINKEDIN_URL ? [{ label: "LinkedIn", href: LINKEDIN_URL }] : []),
       ],
     },
   ],
   copyright: `© ${new Date().getFullYear()} Lema Digital`,
-  legalLinks: [
-    { label: "Política de Privacidade", href: "#" },
-    { label: "Termos de Uso", href: "#" },
-  ],
+  legalLinks: [{ label: "Política de Privacidade", href: PRIVACY_POLICY_URL }],
 };
+
+function handleWhatsAppClick(e: React.MouseEvent<HTMLAnchorElement>) {
+  e.preventDefault();
+  if (isWhatsAppWidgetReady()) {
+    window.dispatchEvent(new Event(OPEN_WHATSAPP_EVENT));
+    return;
+  }
+  document.getElementById("lead-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
 
 export default function Footer({ tagline }: { tagline?: string }) {
   const resolvedTagline = tagline ?? COPY.tagline;
@@ -100,14 +123,19 @@ export default function Footer({ tagline }: { tagline?: string }) {
                 <ul className="space-y-2.5">
                   {col.links.map((link, j) => (
                     <li key={j}>
-                      <a
-                        href={link.href}
-                        target={link.href.startsWith("http") ? "_blank" : undefined}
-                        rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                        className="font-body text-gray-500 text-sm hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-primary rounded"
-                      >
-                        {link.label}
-                      </a>
+                      {link.href ? (
+                        <a
+                          href={link.href}
+                          onClick={link.action === "whatsapp" ? handleWhatsAppClick : undefined}
+                          target={link.href.startsWith("http") ? "_blank" : undefined}
+                          rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                          className="font-body text-gray-500 text-sm hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-primary rounded"
+                        >
+                          {link.label}
+                        </a>
+                      ) : (
+                        <span className="font-body text-gray-500 text-sm">{link.label}</span>
+                      )}
                     </li>
                   ))}
                 </ul>

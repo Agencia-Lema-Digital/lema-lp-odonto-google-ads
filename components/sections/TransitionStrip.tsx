@@ -1,6 +1,76 @@
 "use client";
 
 import FadeInSection from "@/components/ui/FadeInSection";
+import { useCopyVariant } from "@/lib/copy-variant-context";
+
+// Método TRINO em versão compacta. Na variante "diagnóstico" (raiz) a seção
+// "como funciona" mostra o passo a passo do diagnóstico no lugar dos pilares,
+// então o método aparece aqui, logo abaixo de "Vêm de um método.". As outras
+// variantes já mostram os pilares completos na seção seguinte (HowItWorks).
+const TRINO_PILLARS = [
+  {
+    number: "01",
+    title: "Demanda Qualificada",
+    description: "Anúncios e conteúdo que trazem quem já procura o que você vende.",
+  },
+  {
+    number: "02",
+    title: "Estrutura Comercial",
+    description: "Atendimento rápido, roteiro de vendas, CRM e follow-up para o contato virar venda.",
+  },
+  {
+    number: "03",
+    title: "Expansão Inteligente",
+    description: "Os números de cada conversa mostram onde ajustar para vender mais, todo mês.",
+  },
+];
+
+function TrinoPillars() {
+  return (
+    <div className="mt-8 lg:mt-10">
+      <p className="font-sub text-brand-primary text-sm sm:text-base tracking-wide mb-4 inline-flex items-center gap-2">
+        <span
+          className="inline-block w-6 h-px"
+          style={{ background: "linear-gradient(90deg, #6A48F4, #4C2FC4)" }}
+          aria-hidden="true"
+        />
+        Método TRINO
+        <span
+          className="inline-block w-6 h-px"
+          style={{ background: "linear-gradient(90deg, #4C2FC4, #6A48F4)" }}
+          aria-hidden="true"
+        />
+      </p>
+      <ol className="grid grid-cols-1 md:grid-cols-3 gap-3 lg:gap-4 text-left">
+        {TRINO_PILLARS.map((p) => (
+          <li
+            key={p.number}
+            className="flex md:flex-col gap-3 md:gap-2 items-start p-4 lg:p-5 bg-white/80 rounded-2xl border border-[rgba(106,72,244,0.15)]"
+          >
+            <span
+              className="font-headline font-bold text-lg leading-none flex-shrink-0 pt-0.5"
+              style={{
+                background: "linear-gradient(135deg, #6A48F4 0%, #4C2FC4 50%, #143E66 100%)",
+                WebkitBackgroundClip: "text",
+                backgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+                color: "transparent",
+              }}
+            >
+              {p.number}
+            </span>
+            <div>
+              <h3 className="font-headline font-bold text-brand-dark text-base lg:text-lg leading-snug mb-1">
+                {p.title}
+              </h3>
+              <p className="font-body text-gray-600 text-sm leading-snug">{p.description}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
 
 // Faixa de transição (variante general) entre a prova (cases) e o método (TRINO).
 // Pega os resultados recém-vistos e os converte em curiosidade pelo sistema:
@@ -8,6 +78,7 @@ import FadeInSection from "@/components/ui/FadeInSection";
 // a seguir) + blobs animados densos e suaves. Círculo com seta reforça o fluxo
 // para baixo. Ponte enxuta, sem virar seção cheia.
 export default function TransitionStrip() {
+  const showTrino = useCopyVariant() === "diagnostico";
   return (
     <section
       className="relative py-12 lg:py-16 overflow-hidden"
@@ -75,21 +146,28 @@ export default function TransitionStrip() {
             </span>
           </h2>
 
-          {/* Círculo com seta para baixo — reforça o fluxo para o método */}
-          <div className="mt-6 flex justify-center">
-            <span
-              className="flex items-center justify-center w-12 h-12 rounded-full animate-bounce-soft"
-              style={{
-                background: "linear-gradient(135deg, #6A48F4 0%, #4C2FC4 100%)",
-                boxShadow: "0 8px 24px rgba(106,72,244,0.35)",
-              }}
-              aria-hidden="true"
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 5v14M19 12l-7 7-7-7" />
-              </svg>
-            </span>
-          </div>
+          {/* Variante diagnóstico: o método (TRINO) entra aqui no lugar da seta */}
+          {showTrino ? (
+            <TrinoPillars />
+          ) : (
+            <>
+            {/* Círculo com seta para baixo — reforça o fluxo para o método */}
+            <div className="mt-6 flex justify-center">
+              <span
+                className="flex items-center justify-center w-12 h-12 rounded-full animate-bounce-soft"
+                style={{
+                  background: "linear-gradient(135deg, #6A48F4 0%, #4C2FC4 100%)",
+                  boxShadow: "0 8px 24px rgba(106,72,244,0.35)",
+                }}
+                aria-hidden="true"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 5v14M19 12l-7 7-7-7" />
+                </svg>
+              </span>
+            </div>
+            </>
+          )}
         </FadeInSection>
       </div>
     </section>

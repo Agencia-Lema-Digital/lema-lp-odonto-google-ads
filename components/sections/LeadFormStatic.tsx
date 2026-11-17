@@ -1,4 +1,5 @@
 import { LEAD_FORM_QUESTIONS } from "@/lib/lead-form";
+import { PRIVACY_POLICY_URL } from "@/lib/site-links";
 
 // Versão ESTÁTICA (SSR) da seção do formulário.
 //
@@ -150,7 +151,16 @@ export default function LeadFormStatic() {
 
         <div className="mt-6 text-center">
           <p className="font-body text-gray-400 text-xs">
-            Seus dados são confidenciais e protegidos pela LGPD. Não enviamos spam.
+            {/* Nova aba: abrir a política não pode descartar o preenchimento */}
+            <a
+              href={PRIVACY_POLICY_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-2 hover:text-gray-600 transition-colors"
+            >
+              Seus dados são confidenciais e protegidos pela LGPD
+            </a>
+            . Não enviamos spam.
           </p>
         </div>
       </div>

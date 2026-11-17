@@ -177,8 +177,19 @@ export function buildLeadPayload(opts: {
   utms: Utms;
   respondentId: string;
   phoneCountryCode: string;
+  // Dados de deduplicação/atribuição (event_id do envio + cookies _fbp/_fbc).
+  // Vão no topo do item, ao lado de form/respondent, sem alterar a estrutura
+  // que o Make já mapeia. fbp/fbc só entram quando existirem.
+  tracking?: { event_id: string; fbp?: string; fbc?: string };
 }) {
-  const { formName, formId, questions, answers, utms, respondentId, phoneCountryCode } = opts;
+  const { formName, formId, questions, answers, utms, respondentId, phoneCountryCode, tracking } = opts;
+  const trackingFields = tracking
+    ? {
+        event_id: tracking.event_id,
+        ...(tracking.fbp ? { fbp: tracking.fbp } : {}),
+        ...(tracking.fbc ? { fbc: tracking.fbc } : {}),
+      }
+    : {};
 
   const answersMap: Record<string, string> = {};
   const rawAnswers: unknown[] = [];
@@ -213,6 +224,7 @@ export function buildLeadPayload(opts: {
         raw_answers: rawAnswers,
         respondent_utms: utms,
       },
+      ...trackingFields,
     },
   ];
 }
@@ -236,4 +248,112 @@ export function dl(event: string, params: Record<string, unknown> = {}) {
   if (typeof window === "undefined") return;
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({ event, ...params });
+}
+
+// ── Dados de conversão para o GTM (Meta CAPI/Pixel e Google Ads) ───────────────
+// A página só ENTREGA os dados ao dataLayer e ao /api/lead; quem envia às
+// plataformas é o contêiner do GTM. Nada de fbq/gtag aqui.
+
+export type LeadSource = "lp_diagnostico" | "whatsapp_widget";
+
+export interface LeadUserData {
+  phone_number: string; // E.164, ex.: +5585999999999
+  first_name: string;
+  last_name: string;
+}
+
+// Telefone em E.164 a partir do DDI do seletor + número local (só dígitos)
+export function toE164(countryCode: string, localDigits: string): string {
+  return `+${countryCode}${localDigits.replace(/\D/g, "")}`;
+}
+
+// Separa o nome no primeiro espaço: "Ana Maria Souza" → Ana / Maria Souza
+export function splitName(full: string): { first_name: string; last_name: string } {
+  const clean = full.trim().replace(/\s+/g, " ");
+  const i = clean.indexOf(" ");
+  if (i === -1) return { first_name: clean, last_name: "" };
+  return { first_name: clean.slice(0, i), last_name: clean.slice(i + 1) };
+}
+
+export function buildUserData(fullName: string, countryCode: string, localDigits: string): LeadUserData {
+  return { phone_number: toE164(countryCode, localDigits), ...splitName(fullName) };
+}
+
+function readCookie(name: string): string {
+  if (typeof document === "undefined") return "";
+  const m = document.cookie.match(new RegExp(`(?:^|;\\s*)${name}=([^;]*)`));
+  return m ? decodeURIComponent(m[1]) : "";
+}
+
+// Cookies da Meta para deduplicação/atribuição no CAPI. Se _fbc ainda não
+// existe (o Pixel só o grava depois) mas a URL tem fbclid, monta no formato
+// oficial: fb.1.<timestamp em ms>.<fbclid>
+export function getMetaCookies(): { fbp: string; fbc: string } {
+  const fbp = readCookie("_fbp");
+  let fbc = readCookie("_fbc");
+  if (!fbc && typeof window !== "undefined") {
+    const fbclid = new URLSearchParams(window.location.search).get("fbclid");
+    if (fbclid) fbc = `fb.1.${Date.now()}.${fbclid}`;
+  }
+  return { fbp, fbc };
+}
+
+// Push de conversão com eventCallback do GTM + fallback por tempo. `onDone`
+// roda UMA vez: no callback do GTM (tags disparadas) ou ao fim do eventTimeout,
+// o que vier primeiro. O fallback local cobre GTM bloqueado/não carregado, caso
+// em que o eventCallback nunca é chamado; o guard cobre o GTM chamar o callback
+// mais de uma vez (ex.: dois contêineres na página).
+export const LEAD_EVENT_TIMEOUT_MS = 1500;
+
+export function dlWithCallback(
+  event: string,
+  params: Record<string, unknown>,
+  onDone: () => void,
+  timeoutMs = LEAD_EVENT_TIMEOUT_MS
+) {
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    onDone();
+  };
+  const timer = setTimeout(finish, timeoutMs);
+  dl(event, { ...params, eventCallback: finish, eventTimeout: timeoutMs });
+}
+
+// Limpa do dataLayer os dados do envio para não vazarem nos eventos seguintes
+// (o modelo de dados do GTM mantém a última chave enviada).
+export function clearLeadData() {
+  if (typeof window === "undefined") return;
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({ user_data: undefined, event_id: undefined });
+}
+
+// Sequência de pushes de um envio de lead: evento próprio do fluxo
+// (form_submit / whatsapp_lead) → generate_lead (com callback) → limpeza.
+// Os dois eventos levam o MESMO event_id, que também vai no corpo do /api/lead,
+// para o GTM/CAPI deduplicarem browser × servidor.
+export function trackLeadSubmit(opts: {
+  flowEvent: "form_submit" | "whatsapp_lead";
+  formId: string;
+  formName: string;
+  eventId: string;
+  userData: LeadUserData;
+  leadSource: LeadSource;
+  onDone: () => void;
+}) {
+  const { flowEvent, formId, formName, eventId, userData, leadSource, onDone } = opts;
+  const shared = { event_id: eventId, user_data: userData, lead_source: leadSource };
+  dl(flowEvent, { form_id: formId, form_name: formName, ...shared });
+  dlWithCallback("generate_lead", { form_id: formId, ...shared }, onDone);
+  clearLeadData();
+}
+
+// Sinal para o rodapé (e outros pontos) abrirem o widget de WhatsApp sem
+// acoplar componentes: o widget escuta o evento e marca que está disponível.
+export const OPEN_WHATSAPP_EVENT = "lema:open-whatsapp";
+
+export function isWhatsAppWidgetReady(): boolean {
+  return typeof document !== "undefined" && document.documentElement.dataset.waWidget === "ready";
 }

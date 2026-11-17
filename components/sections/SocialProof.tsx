@@ -1,9 +1,9 @@
 "use client";
 
-import { useRef, useEffect, useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import { Zap } from "lucide-react";
-import { motion, useInView, useMotionValue, useTransform, animate, useReducedMotion, AnimatePresence } from "framer-motion";
+import { motion, useInView, AnimatePresence } from "framer-motion";
 import FadeInSection from "@/components/ui/FadeInSection";
 import CTAButton from "@/components/ui/CTAButton";
 import { AdSignal, ROASArrow } from "@/components/ui/GeneralistAccents";
@@ -546,12 +546,6 @@ const COPY_GENERAL = {
     },
     {
       prefix: "",
-      value: 87,
-      suffix: "%",
-      label: "de presença no topo do Google",
-    },
-    {
-      prefix: "",
       value: null,
       suffix: "",
       text: "+50",
@@ -560,7 +554,11 @@ const COPY_GENERAL = {
   ],
 };
 
-function AnimatedCounter({
+// Valor final renderizado direto (sem contagem a partir de 0): o HTML do
+// servidor já traz o número — para quem chega sem JS, robôs de busca e prévias
+// de link — e ninguém vê "0" ao rolar rápido. O movimento fica por conta do
+// fade-in da seção.
+function StatValue({
   prefix,
   value,
   suffix,
@@ -569,34 +567,15 @@ function AnimatedCounter({
   value: number;
   suffix: string;
 }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const motionValue = useMotionValue(0);
-  const rounded = useTransform(motionValue, (v) => Math.round(v));
-  const inView = useInView(ref, { once: true, margin: "-60px" });
-  const reduced = useReducedMotion();
-
-  useEffect(() => {
-    if (reduced) {
-      motionValue.set(value);
-      return;
-    }
-    if (!inView) return;
-    const controls = animate(motionValue, value, {
-      duration: 1.2,
-      ease: "easeOut",
-    });
-    return controls.stop;
-  }, [inView, motionValue, value, reduced]);
-
   // Suffix de uma só letra/símbolo (ex.: "%") fica junto, no tamanho do número.
   // Suffix com palavra (ex.: "milhões", "+ anos") vai menor, para não estourar a célula.
   const suffixIsWord = /[a-zA-ZÀ-ÿ]/.test(suffix);
 
   return (
-    <span ref={ref} className="tabular-nums inline-flex items-baseline gap-1">
+    <span className="tabular-nums inline-flex items-baseline gap-1">
       <span>
         {prefix}
-        <motion.span>{rounded}</motion.span>
+        {value}
         {!suffixIsWord && suffix}
       </span>
       {suffixIsWord && (
@@ -704,16 +683,17 @@ export default function SocialProof() {
               </div>
             </FadeInSection>
 
-            {/* Números — grid 2×2; no desktop recebe a sobreposição da imagem (padding à esquerda) */}
+            {/* Números — 3 cards lado a lado (inclusive no celular); no desktop recebe
+                a sobreposição da imagem (padding à esquerda) */}
             <FadeInSection delay={0.1}>
               <div
-                className="grid grid-cols-2 gap-px rounded-3xl overflow-hidden lg:pl-12"
+                className="grid grid-cols-3 gap-px rounded-3xl overflow-hidden lg:pl-12"
                 style={{ background: "rgba(106,72,244,0.25)", border: "1px solid rgba(106,72,244,0.30)" }}
               >
                 {COPY.stats.map((stat, i) => (
                   <div
                     key={i}
-                    className="p-5 lg:p-7 flex flex-col gap-2 transition-colors duration-200"
+                    className="p-3.5 sm:p-5 lg:p-7 flex flex-col gap-2 transition-colors duration-200"
                     style={{ background: "#0F1424" }}
                   >
                     <p
@@ -727,7 +707,7 @@ export default function SocialProof() {
                       }}
                     >
                       {stat.value !== null ? (
-                        <AnimatedCounter prefix={stat.prefix} value={stat.value} suffix={stat.suffix} />
+                        <StatValue prefix={stat.prefix} value={stat.value} suffix={stat.suffix} />
                       ) : (
                         stat.text
                       )}

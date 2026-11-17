@@ -97,7 +97,7 @@ const COPY_GENERAL_DIAG = {
       number: "02",
       title: "Conversa rápida de qualificação",
       description:
-        "Vamos te ligar para alinhar expectativa e confirmar se faz sentido seguir.",
+        "O próprio Maurílio te liga para entender seu cenário e confirmar se faz sentido seguir.",
     },
     {
       icon: Video,

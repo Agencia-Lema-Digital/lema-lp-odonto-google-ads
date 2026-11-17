@@ -19,6 +19,9 @@ import {
   buildLeadPayload,
   sendLeadToWebhook,
   dl,
+  getMetaCookies,
+  buildUserData,
+  trackLeadSubmit,
   LEAD_FORM_QUESTIONS,
   type LeadQuestion,
 } from "@/lib/lead-form";
@@ -238,28 +241,39 @@ export default function NativeLeadForm() {
   async function handleSubmit() {
     setStatus("submitting");
 
+    // Um event_id por envio: o mesmo vai nos pushes e no corpo do /api/lead
+    const eventId = genId();
+    const answersNow = { ...answersRef.current };
+    const country = phoneCountryRef.current;
+
     const payload = buildLeadPayload({
       formName: FORM_NAME,
       formId: FORM_ID,
       questions: QUESTIONS,
-      answers: { ...answersRef.current } as Record<string, string>,
+      answers: answersNow as Record<string, string>,
       utms: utmsRef.current,
       respondentId: respondentIdRef.current,
-      phoneCountryCode: phoneCountryRef.current.code,
+      phoneCountryCode: country.code,
+      tracking: { event_id: eventId, ...getMetaCookies() },
     });
 
     await sendLeadToWebhook(payload);
 
-    // Conversão: dispara só na conclusão (GA4 + Meta acionados via GTM)
-    dl("form_submit", { form_id: FORM_ID, form_name: FORM_NAME });
-    dl("generate_lead", { form_id: FORM_ID });
-
     setStatus("done");
 
-    // Redireciona ao /obrigado preservando as UTMs de origem.
-    // Pequena folga para o GTM processar as tags de conversão antes da navegação.
+    // Conversão: form_submit + generate_lead (mesmo event_id) e limpeza do
+    // user_data. O redirecionamento ao /obrigado (com as UTMs de origem) espera
+    // o eventCallback do GTM ou o eventTimeout, o que vier primeiro — uma vez só.
     const dest = THANK_YOU_BASE + utmQueryString(utmsRef.current);
-    setTimeout(() => { window.location.href = dest; }, 600);
+    trackLeadSubmit({
+      flowEvent: "form_submit",
+      formId: FORM_ID,
+      formName: FORM_NAME,
+      eventId,
+      userData: buildUserData(answersNow.nome, country.code, answersNow.telefone),
+      leadSource: "lp_diagnostico",
+      onDone: () => { window.location.href = dest; },
+    });
   }
 
   // ── Render ───────────────────────────────────────────────────────────────────
