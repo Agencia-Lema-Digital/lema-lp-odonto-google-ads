@@ -1,17 +1,29 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const WEBHOOK_URL = "https://hook.us1.make.com/47cmc7f2llqa4jxay1e8g2jhuj4u5lny";
+// Envia o lead ao Lema CRM (Hub Lema). A chave fica só no servidor, na
+// variável de ambiente CRM_LEAD_CHAVE (Vercel). O corpo segue o formato que
+// o formulário já monta (array com form/respondent + event_id/fbp/fbc); o
+// Hub guarda tudo antes de qualquer regra, então nenhum lead se perde.
+const HUB_URL =
+  process.env.CRM_LEAD_URL || "https://mwlauiwnlqmtqjcqairy.supabase.co/functions/v1/crm-lead";
 
-// Reenvia o payload do formulário ao webhook do Make a partir do servidor.
-// Evita CORS/no-cors (que truncava o JSON no client) e mantém a URL fora do bundle.
-// O corpo já chega no formato final esperado pelo Make (array com form/respondent).
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    const chave = process.env.CRM_LEAD_CHAVE;
+    if (!chave) {
+      console.error("CRM_LEAD_CHAVE não configurada");
+      return NextResponse.json({ ok: false }, { status: 500 });
+    }
 
-    const response = await fetch(WEBHOOK_URL, {
+    const body = await req.json();
+    // página de origem (com as UTMs) para o primeiro toque do negócio
+    const item = Array.isArray(body) ? body[0] : body;
+    const referer = req.headers.get("referer");
+    if (item && typeof item === "object" && !item.pagina && referer) item.pagina = referer;
+
+    const response = await fetch(HUB_URL, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "x-crm-chave": chave },
       body: JSON.stringify(body),
     });
 
