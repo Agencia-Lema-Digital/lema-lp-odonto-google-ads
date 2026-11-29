@@ -16,10 +16,18 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    // página de origem (com as UTMs) para o primeiro toque do negócio
+    // página do envio; a página de entrada (com as UTMs) já vem no corpo
     const item = Array.isArray(body) ? body[0] : body;
     const referer = req.headers.get("referer");
-    if (item && typeof item === "object" && !item.pagina && referer) item.pagina = referer;
+    if (item && typeof item === "object") {
+      if (!item.pagina && referer) item.pagina = referer;
+      // IP e navegador de quem enviou: melhoram o casamento das conversões
+      // no Meta/Google. Ficam só no registro bruto do CRM.
+      const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+      const ua = req.headers.get("user-agent");
+      if (ip) item.ip = ip;
+      if (ua) item.user_agent = ua;
+    }
 
     const response = await fetch(HUB_URL, {
       method: "POST",

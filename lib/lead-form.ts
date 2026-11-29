@@ -11,6 +11,8 @@ export const UTM_KEYS = [
   "utm_term",
   "utm_content",
   "gclid",
+  "gbraid", // clique do Google vindo de app iOS
+  "wbraid", // clique do Google na web aberto a partir de app iOS
   "fbclid",
 ] as const;
 export type UtmKey = (typeof UTM_KEYS)[number];
@@ -124,12 +126,71 @@ export const LEAD_FORM_QUESTIONS: LeadQuestion[] = [
 
 // ── UTMs ──────────────────────────────────────────────────────────────────────
 
+// A origem da visita fica guardada no navegador (90 dias): quem chega pelo
+// anúncio, sai e volta depois direto ainda é atribuído ao anúncio. Uma nova
+// chegada com UTM/clique substitui a anterior. Junto vão o site de onde a
+// pessoa veio (referrer) e a página de entrada, com as UTMs.
+const CHAVE_ORIGEM = "lema_origem_visita_v1";
+const VALIDADE_ORIGEM_MS = 90 * 24 * 60 * 60 * 1000;
+
+interface OrigemVisita {
+  utms: Utms;
+  referrer: string;
+  pagina_entrada: string;
+  em: number;
+}
+
+function referrerExterno(): string {
+  if (typeof document === "undefined" || !document.referrer) return "";
+  try {
+    return new URL(document.referrer).host === window.location.host ? "" : document.referrer;
+  } catch {
+    return "";
+  }
+}
+
+function lerOrigem(): OrigemVisita | null {
+  try {
+    const o = JSON.parse(window.localStorage.getItem(CHAVE_ORIGEM) || "null") as OrigemVisita | null;
+    return o && Date.now() - o.em < VALIDADE_ORIGEM_MS ? o : null;
+  } catch {
+    return null;
+  }
+}
+
+function gravarOrigem(o: OrigemVisita) {
+  try {
+    window.localStorage.setItem(CHAVE_ORIGEM, JSON.stringify(o));
+  } catch {
+    // navegação privada ou armazenamento cheio: segue só com a URL
+  }
+}
+
 export function collectUtms(): Utms {
   const out = Object.fromEntries(UTM_KEYS.map((k) => [k, ""])) as Utms;
   if (typeof window === "undefined") return out;
   const p = new URLSearchParams(window.location.search);
   for (const k of UTM_KEYS) out[k] = p.get(k) || "";
+
+  const salva = lerOrigem();
+  if (UTM_KEYS.some((k) => out[k])) {
+    gravarOrigem({ utms: out, referrer: referrerExterno(), pagina_entrada: window.location.href, em: Date.now() });
+    return out;
+  }
+  if (salva) return { ...out, ...salva.utms };
+  // visita sem UTM (orgânica/direta): guarda de onde veio, sem apagar nada
+  gravarOrigem({ utms: out, referrer: referrerExterno(), pagina_entrada: window.location.href, em: Date.now() });
   return out;
+}
+
+// Site de onde a pessoa veio e a página em que entrou (para o CRM)
+export function origemDaVisita(): { referrer: string; pagina_entrada: string } {
+  if (typeof window === "undefined") return { referrer: "", pagina_entrada: "" };
+  const o = lerOrigem();
+  return {
+    referrer: o?.referrer || referrerExterno(),
+    pagina_entrada: o?.pagina_entrada || window.location.href,
+  };
 }
 
 // Monta a query string apenas com as UTMs presentes (para anexar a redirects)
@@ -213,6 +274,7 @@ export function buildLeadPayload(opts: {
     }
   }
 
+  const origem = origemDaVisita();
   return [
     {
       form: { form_name: formName, form_id: formId },
@@ -225,11 +287,13 @@ export function buildLeadPayload(opts: {
         respondent_utms: utms,
       },
       ...trackingFields,
+      ...(origem.referrer ? { referrer: origem.referrer } : {}),
+      ...(origem.pagina_entrada ? { pagina_entrada: origem.pagina_entrada } : {}),
     },
   ];
 }
 
-// Envia ao proxy /api/lead (que reenvia ao Make). keepalive p/ sobreviver ao unload.
+// Envia ao proxy /api/lead (que reenvia ao Lema CRM). keepalive p/ sobreviver ao unload.
 export async function sendLeadToWebhook(payload: unknown) {
   try {
     await fetch("/api/lead", {
