@@ -15,11 +15,11 @@ const FEATURED = {
   segment: "Venda de Produto Premium",
   name: "Roboclean Brasil",
   location: "São Paulo/SP",
-  tagline: "De R$416 a R$105k em 15 dias",
+  tagline: "21 vendas na Black Friday, com anúncio, site e conteúdo trabalhando juntos",
   stats: [
-    { value: "252×", label: "retorno sobre anúncios" },
-    { value: "R$416", label: "investidos em anúncios" },
-    { value: "R$105k", label: "em vendas em 15 dias" },
+    { value: "R$105k", label: "em vendas na Black Friday" },
+    { value: "21", label: "vendas no período" },
+    { value: "R$1,6k", label: "investidos em anúncios no Google e no Meta" },
   ],
 };
 
@@ -28,11 +28,11 @@ const FEATURED_TRAFEGO = {
   segment: "Venda de Produto Premium",
   name: "Roboclean Brasil",
   location: "São Paulo/SP",
-  tagline: "+465% em leads e R$95,9 mil em vendas em 15 dias",
+  tagline: "R$105 mil em vendas na Black Friday com R$1,6 mil em anúncios",
   stats: [
-    { value: "+465%", label: "em leads na Black Friday" },
-    { value: "R$95,9k", label: "em vendas em 15 dias" },
-    { value: "R$416", label: "investidos em anúncios" },
+    { value: "R$105k", label: "em vendas na Black Friday" },
+    { value: "68", label: "cadastros no site pela campanha do Meta" },
+    { value: "R$1,6k", label: "investidos em anúncios no Google e no Meta" },
   ],
 };
 
