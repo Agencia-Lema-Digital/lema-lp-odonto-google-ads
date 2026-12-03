@@ -44,7 +44,7 @@ const CENUV_TRAFEGO = {
   accentColor: "#7C5CFB",
   stats: [
     { value: "1ª", label: "posição no Google em +80% das buscas" },
-    { value: "100", label: "leads por mês em média" },
+    { value: "101", label: "leads em 3 meses, com R$2 mil em anúncios" },
     { value: "+R$6k", label: "faturados em 15 dias" },
   ],
 };
